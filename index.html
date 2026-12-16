@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f7fb">
+    <title>Opportunity Tracker</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="styles.css">
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="Opportunity Tracker home">
+          <span class="brand-mark" aria-hidden="true">O</span>
+          <span>opportunity<span class="brand-light">tracker</span></span>
+        </a>
+        <div class="topbar-actions">
+          <button class="button button-quiet" id="import-button" type="button">Import</button>
+          <button class="button button-quiet" id="export-button" type="button">Export</button>
+          <input id="import-file" type="file" accept="application/json,.json" hidden>
+          <button class="button button-primary" id="add-button" type="button">
+            <span aria-hidden="true">+</span> Add opportunity
+          </button>
+        </div>
+      </header>
+
+      <section class="intro">
+        <p class="eyebrow">YOUR NEXT STEP STARTS HERE</p>
+        <h1>Keep every opportunity<br class="desktop-break"> moving forward.</h1>
+        <p class="intro-copy">One calm place to organize jobs, scholarships, and the deadlines that matter.</p>
+      </section>
+
+      <div id="notice" class="notice" role="status" hidden></div>
+
+      <section class="stats" aria-label="Application overview">
+        <article class="stat-card">
+          <span class="stat-icon icon-violet" aria-hidden="true">↗</span>
+          <div><p>In progress</p><strong id="stat-progress">0</strong></div>
+        </article>
+        <article class="stat-card">
+          <span class="stat-icon icon-orange" aria-hidden="true">◷</span>
+          <div><p>Due in 7 days</p><strong id="stat-due">0</strong></div>
+        </article>
+        <article class="stat-card">
+          <span class="stat-icon icon-green" aria-hidden="true">✓</span>
+          <div><p>Offers received</p><strong id="stat-offers">0</strong></div>
+        </article>
+      </section>
+
+      <section class="workspace" aria-labelledby="list-heading">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">YOUR PIPELINE</p>
+            <h2 id="list-heading">Opportunities <span id="item-count" class="count-pill">0</span></h2>
+          </div>
+          <label class="search-box">
+            <span class="sr-only">Search opportunities</span>
+            <span aria-hidden="true">⌕</span>
+            <input id="search-input" type="search" placeholder="Search opportunities..." autocomplete="off">
+          </label>
+        </div>
+
+        <div class="filters" role="group" aria-label="Filter opportunities">
+          <button class="filter-chip is-active" data-filter="All" type="button">All</button>
+          <button class="filter-chip" data-filter="Job" type="button">Jobs</button>
+          <button class="filter-chip" data-filter="Scholarship" type="button">Scholarships</button>
+          <span class="filter-divider" aria-hidden="true"></span>
+          <label class="status-filter">
+            <span class="sr-only">Filter by status</span>
+            <select id="status-filter">
+              <option value="All">Any status</option>
+              <option value="Saved">Saved</option>
+              <option value="Applied">Applied</option>
+              <option value="Interviewing">Interviewing</option>
+              <option value="Offer">Offer</option>
+              <option value="Rejected">Closed</option>
+            </select>
+          </label>
+        </div>
+
+        <div id="opportunity-list" class="opportunity-list"></div>
+        <div id="empty-state" class="empty-state" hidden>
+          <div class="empty-illustration" aria-hidden="true">✦</div>
+          <h3 id="empty-title">Your next opportunity belongs here.</h3>
+          <p id="empty-copy">Add a job or scholarship to keep its details and deadline close at hand.</p>
+          <button class="button button-primary" id="empty-add-button" type="button">Add your first opportunity</button>
+        </div>
+      </section>
+
+      <footer class="privacy-note">
+        <span aria-hidden="true">▣</span>
+        Your information stays on this device. Nothing is uploaded.
+      </footer>
+    </main>
+
+    <dialog id="opportunity-dialog" class="opportunity-dialog" aria-labelledby="dialog-title">
+      <form id="opportunity-form">
+        <div class="dialog-heading">
+          <div>
+            <p class="eyebrow">MAKE YOUR NEXT MOVE</p>
+            <h2 id="dialog-title">Add opportunity</h2>
+          </div>
+          <button class="icon-button" id="close-dialog" type="button" aria-label="Close dialog">×</button>
+        </div>
+        <input id="edit-id" type="hidden">
+        <div class="form-grid">
+          <label class="field field-full">
+            <span>Opportunity name <b aria-hidden="true">*</b></span>
+            <input id="title" name="title" maxlength="120" required placeholder="e.g. Product Designer">
+          </label>
+          <label class="field">
+            <span>Type</span>
+            <select id="type" name="type">
+              <option>Job</option>
+              <option>Scholarship</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Status</span>
+            <select id="status" name="status">
+              <option>Saved</option>
+              <option>Applied</option>
+              <option>Interviewing</option>
+              <option>Offer</option>
+              <option>Rejected</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Company or organization</span>
+            <input id="organization" name="organization" maxlength="120" placeholder="e.g. Acme Studio">
+          </label>
+          <label class="field">
+            <span>Deadline</span>
+            <input id="deadline" name="deadline" type="date">
+          </label>
+          <label class="field field-full">
+            <span>Link</span>
+            <input id="url" name="url" type="url" maxlength="2048" placeholder="https://...">
+          </label>
+          <label class="field field-full">
+            <span>Notes</span>
+            <textarea id="notes" name="notes" rows="3" maxlength="2000" placeholder="Contact, requirements, next steps..."></textarea>
+          </label>
+        </div>
+        <div class="dialog-actions">
+          <button class="button button-quiet" id="cancel-dialog" type="button">Cancel</button>
+          <button class="button button-primary" type="submit">Save opportunity</button>
+        </div>
+      </form>
+    </dialog>
+  </body>
+</html>
